@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>PRK Textiles | Owner Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --ink: #191711;
+            --muted: #777166;
+            --gold: #c5a15b;
+            --gold2: #ead5a4;
+            --paper: #faf8f3;
+            --line: #e9e2d5;
+            --green: #277653;
+            --red: #a94442
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 12% 0%, #3c3322 0, #1b1914 43%, #11110f 100%);
+            color: var(--ink);
+            font: 15px 'DM Sans', sans-serif;
+            min-height: 100vh
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .shell {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 30px 16px
+        }
+
+        .login {
+            width: min(460px, 100%);
+            background: var(--paper);
+            border: 1px solid #d8c49b;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 30px 100px #0009;
+            animation: rise .8s cubic-bezier(.2, .8, .2, 1) both
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(.98)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .brandtop {
+            padding: 34px 34px 25px;
+            text-align: center;
+            background: linear-gradient(145deg, #252117, #40351f);
+            color: #f7e9c9;
+            position: relative;
+            overflow: hidden
+        }
+
+        .brandtop:after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 1px solid #d4b36c33;
+            border-radius: 50%;
+            left: 50%;
+            top: -130px;
+            transform: translateX(-50%);
+            box-shadow: 0 0 0 22px #d4b36c0d, 0 0 0 45px #d4b36c08
+        }
+
+        .monogram {
+            width: 58px;
+            height: 58px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 13px;
+            color: var(--gold2);
+            font: 700 25px 'Cormorant Garamond';
+            position: relative;
+            z-index: 1
+        }
+
+        h1 {
+            font: 600 36px/1 'Cormorant Garamond', serif;
+            margin: 0;
+            color: #f8edda;
+            position: relative;
+            z-index: 1
+        }
+
+        .sub {
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-size: 10px;
+            color: #d9c69f;
+            margin-top: 11px;
+            position: relative;
+            z-index: 1
+        }
+
+        .loginbody {
+            padding: 30px 34px 34px
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #9b7a3e;
+            text-transform: uppercase;
+            font-weight: 700
+        }
+
+        .loginbody h2 {
+            font: 600 28px 'Cormorant Garamond';
+            margin: 5px 0 4px
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 22px
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+            margin: 15px 0
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #514b40
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            border: 1px solid #ddd4c4;
+            border-radius: 11px;
+            background: white;
+            padding: 13px 14px;
+            outline: none;
+            transition: .2s
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px #c5a15b20
+        }
+
+        .passwrap {
+            position: relative
+        }
+
+        .passwrap input {
+            padding-right: 68px
+        }
+
+        .toggle {
+            position: absolute;
+            right: 9px;
+            top: 8px;
+            border: 0;
+            background: #f3eee4;
+            color: #6c5a38;
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 11px
+        }
+
+        .primary {
+            width: 100%;
+            border: 0;
+            border-radius: 11px;
+            padding: 14px;
+            background: linear-gradient(110deg, #b38c46, #dfc17e);
+            color: #211b10;
+            font-weight: 700;
+            letter-spacing: .3px;
+            box-shadow: 0 8px 20px #b38c4633;
+            transition: .25s
+        }
+
+        .primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px #b38c4650
+        }
+
+        .primary:disabled {
+            opacity: .55;
+            cursor: wait;
+            transform: none
+        }
+
+        .notice {
+            min-height: 22px;
+            font-size: 12px;
+            margin-top: 12px;
+            color: var(--red)
+        }
+
+        .secure {
+            text-align: center;
+            color: #9a9386;
+            font-size: 11px;
+            margin-top: 22px
+        }
+
+        .secure span {
+            color: var(--green)
+        }
+
+        #app {
+            display: none;
+            min-height: 100vh;
+            background: var(--paper);
+            animation: fade .5s ease
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .topbar {
+            background: #211e17;
+            color: #f7ebd2;
+            padding: 16px clamp(16px, 4vw, 48px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 1px solid #a9894b
+        }
+
+        .brandmini {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .brandmini .seal {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: var(--gold2);
+            font: 700 19px 'Cormorant Garamond'
+        }
+
+        .brandmini strong {
+            display: block;
+            font: 600 24px 'Cormorant Garamond'
+        }
+
+        .brandmini small {
+            color: #c9b88e;
+            letter-spacing: 1.6px;
+            font-size: 9px;
+            text-transform: uppercase
+        }
+
+        .topactions {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .owner {
+            font-size: 12px;
+            color: #d5c8ab
+        }
+
+        .logout {
+            border: 1px solid #9d8554;
+            background: transparent;
+            color: #f4e5c4;
+            border-radius: 9px;
+            padding: 9px 13px
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 34px 22px 70px
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 15px;
+            margin-bottom: 25px
+        }
+
+        .welcome h2 {
+            font: 600 clamp(30px, 4vw, 42px) 'Cormorant Garamond';
+            margin: 0;
+            color: #29251d
+        }
+
+        .welcome p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 24px
+        }
+
+        .stat {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 17px 19px;
+            box-shadow: 0 7px 20px #29251d08
+        }
+
+        .stat span {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .stat b {
+            display: block;
+            font: 600 29px 'Cormorant Garamond';
+            margin-top: 3px
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(280px, .85fr) minmax(0, 1.5fr);
+            gap: 18px;
+            align-items: start
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            padding: 22px;
+            box-shadow: 0 8px 24px #29251d08
+        }
+
+        .panel h3 {
+            font: 600 25px 'Cormorant Garamond';
+            margin: 0 0 4px;
+            color: #29251d
+        }
+
+        .panel .desc {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0 0 18px
+        }
+
+        .formgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 12px
+        }
+
+        .span2 {
+            grid-column: 1/-1
+        }
+
+        .field textarea {
+            min-height: 78px;
+            resize: vertical
+        }
+
+        .filebox {
+            border: 1px dashed #c9b98f;
+            border-radius: 12px;
+            padding: 13px;
+            background: #fcfaf5
+        }
+
+        .preview {
+            width: 100%;
+            max-height: 180px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-top: 9px;
+            display: none;
+            background: #f1eee7
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 12px
+        }
+
+        .secondary {
+            border: 1px solid #d8cdb8;
+            background: #fff;
+            color: #5d513b;
+            border-radius: 10px;
+            padding: 11px 15px
+        }
+
+        .secondary:hover {
+            background: #f7f2e8
+        }
+
+        .producthead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 15px
+        }
+
+        .search {
+            max-width: 230px;
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px
+        }
+
+        .tablewrap {
+            overflow: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 490px
+        }
+
+        th {
+            text-align: left;
+            color: #8a7b60;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 11px 8px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #f0ece4;
+            font-size: 13px
+        }
+
+        td img {
+            width: 44px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 7px;
+            background: #f3eee4
+        }
+
+        .pname {
+            font-weight: 700
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .pill {
+            display: inline-block;
+            border-radius: 30px;
+            padding: 4px 8px;
+            background: #f5efdf;
+            color: #80652f;
+            font-size: 10px
+        }
+
+        .rowbtn {
+            border: 0;
+            background: transparent;
+            color: #80652f;
+            padding: 5px
+        }
+
+        .rowbtn.del {
+            color: var(--red)
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px 8px
+        }
+
+        .status {
+            font-size: 12px;
+            color: var(--green);
+            min-height: 18px;
+            margin-top: 10px
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #262219;
+            color: #fff0d0;
+            padding: 13px 18px;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px #0003;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: .25s;
+            pointer-events: none
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: none
+        }
+
+        @media(max-width:850px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+
+            .stats {
+                gap: 9px
+            }
+
+            .stat {
+                padding: 13px
+            }
+
+            .welcome {
+                align-items: start;
+                flex-direction: column
+            }
+        }
+
+        @media(max-width:520px) {
+            .loginbody {
+                padding: 25px 22px
+            }
+
+            .brandtop {
+                padding: 28px 20px
+            }
+
+            .topbar {
+                align-items: flex-start
+            }
+
+            .owner {
+                display: none
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .stat:last-child {
+                grid-column: 1/-1
+            }
+
+            .formgrid {
+                grid-template-columns: 1fr
+            }
+
+            .span2 {
+                grid-column: auto
+            }
+
+            .topactions {
+                margin-left: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell" id="loginShell">
+        <section class="login">
+            <div class="brandtop">
+                <div class="monogram">PRK</div>
+                <h1>PRK Textiles</h1>
+                <div class="sub">Private Owner Studio</div>
+            </div>
+            <div class="loginbody">
+                <div class="eyebrow">Owner access only</div>
+                <h2>Welcome back</h2>
+                <p class="hint">Sign in to manage your store collection securely.</p>
+                <form id="loginForm">
+                    <div class="field"><label for="email">Owner email / username</label><input id="email" type="email"
+                            autocomplete="username" placeholder="Enter your owner email" required></div>
+                    <div class="field"><label for="password">Password</label>
+                        <div class="passwrap"><input id="password" type="password" autocomplete="current-password"
+                                placeholder="Enter your password" required><button class="toggle" type="button"
+                                id="togglePass">Show</button></div>
+                    </div>
+                    <button class="primary" id="loginBtn" type="submit">Sign in securely&nbsp; →</button>
+                    <div class="notice" id="loginMsg" role="status"></div>
+                </form>
+                <div class="secure">♢ Protected by <span>Supabase Authentication</span><br>Only approved PRK owner
+                    accounts can enter.</div>
+            </div>
+        </section>
+    </div>
+    <div id="app">
+        <header class="topbar">
+            <div class="brandmini">
+                <div class="seal">PRK</div>
+                <div><strong>PRK Textiles</strong><small>Owner management studio</small></div>
+            </div>
+            <div class="topactions"><span class="owner" id="ownerLabel"></span><button class="logout"
+                    id="logoutBtn">Sign out ↗</button></div>
+        </header>
+        <main>
+            <div class="welcome">
+                <div>
+                    <div class="eyebrow">Private dashboard</div>
+                    <h2>Store management</h2>
+                    <p>Manage products and images shown in your public storefront.</p>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat"><span>Total products</span><b id="totalCount">0</b></div>
+                <div class="stat"><span>Categories</span><b id="categoryCount">0</b></div>
+                <div class="stat"><span>Inventory status</span><b id="stockCount">—</b></div>
+            </div>
+            <div class="layout">
+                <section class="panel">
+                    <h3 id="formTitle">Add a product</h3>
+                    <p class="desc">Product information will sync to your Supabase store.</p>
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <div class="formgrid">
+                            <div class="field span2"><label for="pname">Product name *</label><input id="pname"
+                                    maxlength="120" required placeholder="e.g. Kanchipuram Silk Saree"></div>
+                            <div class="field"><label for="pcat">Category *</label><select id="pcat" required>
+                                    <option>Sarees</option>
+                                    <option>Chudithar</option>
+                                    <option>Kurtis</option>
+                                    <option>Vestie</option>
+                                    <option>Shirts</option>
+                                    <option>T-Shirts</option>
+                                    <option>Blouses</option>
+                                    <option>Readymade</option>
+                                    <option>Dresses</option>
+                                </select></div>
+                            <div class="field"><label for="price">Price (₹)</label><input id="price" type="number"
+                                    min="0" step=".01" placeholder="Optional"></div>
+                            <div class="field"><label for="stock">Stock quantity</label><input id="stock" type="number"
+                                    min="0" step="1" placeholder="Optional"></div>
+                            <div class="field span2"><label for="description">Description</label><textarea
+                                    id="description" maxlength="1000"
+                                    placeholder="Fabric, colour, size details..."></textarea></div>
+                            <div class="field span2"><label for="photo">Product image *</label>
+                                <div class="filebox"><input id="photo" type="file"
+                                        accept="image/jpeg,image/png,image/webp,image/avif"><img id="preview"
+                                        class="preview" alt="Selected product preview"></div>
+                            </div>
+                        </div>
+                        <div class="actions"><button class="primary" id="saveBtn" type="submit" style="flex:1">Save
+                                product</button><button class="secondary" type="button" id="resetBtn">Clear</button>
+                        </div>
+                        <div class="status" id="formMsg"></div>
+                    </form>
+                </section>
+                <section class="panel">
+                    <div class="producthead">
+                        <div>
+                            <h3>Products</h3>
+                            <p class="desc" style="margin:3px 0 0">Your live cloud catalogue</p>
+                        </div><input class="search" id="search" placeholder="Search products...">
+                    </div>
+                    <div class="tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Details</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productRows">
+                                <tr>
+                                    <td colspan="4" class="empty">Loading products...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="status" id="listMsg"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        /* Public browser key only. Never put Supabase service_role or secret keys here. */
+        const SUPABASE_URL = 'https://woofhzxjmhutlscarpvd.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_boDgf6-3vCegyhSsD2EaTg_8B6tVGJs';
+        const BUCKET = 'prk-product-images';
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const $ = id => document.getElementById(id);
+        let currentUser = null, products = [], realtime = null, selectedFile = null;
+        const say = (id, msg) => $(id).textContent = msg;
+        function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2600) }
+        function showApp(user) { currentUser = user; $('loginShell').style.display = 'none'; $('app').style.display = 'block'; $('ownerLabel').textContent = user.email || 'Owner'; loadProducts(); subscribeProducts() }
+        function showLogin() { $('app').style.display = 'none'; $('loginShell').style.display = 'grid'; }
+        async function isApprovedOwner(user) {
+            const { data, error } = await client.from('prk_admins').select('user_id').eq('user_id', user.id).maybeSingle();
+            if (error) throw error; return !!data;
+        }
+        $('togglePass').onclick = () => { const p = $('password'); p.type = p.type === 'password' ? 'text' : 'password'; $('togglePass').textContent = p.type === 'password' ? 'Show' : 'Hide' };
+        $('loginForm').addEventListener('submit', async e => {
+            e.preventDefault(); say('loginMsg', ''); $('loginBtn').disabled = true; $('loginBtn').textContent = 'Checking secure access…';
+            try {
+                if (SUPABASE_ANON_KEY.startsWith('PASTE_')) throw new Error('First add your Supabase public anon/publishable key inside admin.html.');
+                const { data, error } = await client.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+                if (error) throw error;
+                let ok = false; try { ok = await isApprovedOwner(data.user) } catch (err) { await client.auth.signOut(); throw new Error('Could not verify owner access. Check the prk_admins table and RLS setup.') }
+                if (!ok) { await client.auth.signOut(); throw new Error('This account is not approved as the PRK owner.') }
+                showApp(data.user);
+            } catch (err) { say('loginMsg', err.message || 'Sign in failed. Check your email and password.') }
+            finally { $('loginBtn').disabled = false; $('loginBtn').textContent = 'Sign in securely  →' }
+        });
+        $('logoutBtn').onclick = async () => { if (realtime) client.removeChannel(realtime); await client.auth.signOut(); currentUser = null; showLogin(); $('password').value = ''; say('loginMsg', 'You have signed out securely.') };
+        async function loadProducts() {
+            const { data, error } = await client.from('prk_products').select('*').order('created_at', { ascending: false });
+            if (error) { say('listMsg', 'Unable to load products: ' + error.message); return }
+            products = data || []; renderProducts();
+        }
+        function renderProducts() {
+            const q = $('search').value.toLowerCase(), rows = products.filter(p => (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
+            $('totalCount').textContent = products.length;
+            $('categoryCount').textContent = new Set(products.map(p => p.category)).size;
+            const stocked = products.filter(p => p.stock !== null && p.stock !== undefined);
+            $('stockCount').textContent = stocked.length ? stocked.reduce((n, p) => n + Number(p.stock || 0), 0) : '—';
+            const body = $('productRows'); body.innerHTML = '';
+            if (!rows.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No products found. Add your first product using the form.</td></tr>'; return }
+            rows.forEach(p => {
+                const tr = document.createElement('tr'), td1 = document.createElement('td'), img = document.createElement('img'), name = document.createElement('div'), td2 = document.createElement('td'), td3 = document.createElement('td'), td4 = document.createElement('td');
+                img.src = p.image_url || ''; img.alt = ''; name.className = 'pname'; name.textContent = p.name; td1.append(img, name);
+                td2.innerHTML = '<span class="pill"></span><div class="muted"></div>'; td2.querySelector('.pill').textContent = p.category; td2.querySelector('.muted').textContent = p.stock == null ? 'Stock not set' : 'Stock: ' + p.stock;
+                td3.textContent = p.price == null ? '—' : '₹' + Number(p.price).toLocaleString('en-IN');
+                const edit = document.createElement('button'); edit.className = 'rowbtn'; edit.textContent = 'Edit'; edit.onclick = () => editProduct(p.id);
+                const del = document.createElement('button'); del.className = 'rowbtn del'; del.textContent = 'Delete'; del.onclick = () => deleteProduct(p);
+                td4.append(edit, del); tr.append(td1, td2, td3, td4); body.append(tr);
+            });
+        }
+        $('search').addEventListener('input', renderProducts);
+        function subscribeProducts() {
+            if (realtime) client.removeChannel(realtime);
+            realtime = client.channel('prk-owner-products').on('postgres_changes', { event: '*', schema: 'public', table: 'prk_products' }, () => loadProducts()).subscribe();
+        }
+        $('photo').addEventListener('change', () => { selectedFile = $('photo').files[0] || null; const im = $('preview'); if (selectedFile) { im.src = URL.createObjectURL(selectedFile); im.style.display = 'block' } else { im.style.display = 'none'; im.removeAttribute('src') } });
+        function clearForm() { $('productForm').reset(); $('productId').value = ''; selectedFile = null; $('preview').style.display = 'none'; $('preview').removeAttribute('src'); $('formTitle').textContent = 'Add a product'; $('saveBtn').textContent = 'Save product'; say('formMsg', '') }
+        $('resetBtn').onclick = clearForm;
+        function editProduct(id) { const p = products.find(x => x.id === id); if (!p) return; $('productId').value = p.id; $('pname').value = p.name; $('pcat').value = p.category; $('price').value = p.price ?? ''; $('stock').value = p.stock ?? ''; $('description').value = p.description || ''; $('formTitle').textContent = 'Edit product'; $('saveBtn').textContent = 'Update product'; selectedFile = null; $('preview').src = p.image_url || ''; $('preview').style.display = p.image_url ? 'block' : 'none'; window.scrollTo({ top: 0, behavior: 'smooth' }) }
+        async function deleteProduct(p) {
+            if (!confirm('Delete "' + p.name + '" from the online store?')) return;
+            const { error } = await client.from('prk_products').delete().eq('id', p.id); if (error) { toast('Delete failed: ' + error.message); return }
+            if (p.image_url) { const marker = '/storage/v1/object/public/' + BUCKET + '/'; const i = p.image_url.indexOf(marker); if (i >= 0) { const path = p.image_url.slice(i + marker.length); await client.storage.from(BUCKET).remove([decodeURIComponent(path)]).catch(() => { }) } }
+            toast('Product deleted'); await loadProducts();
+        }
+        $('productForm').addEventListener('submit', async e => {
+            e.preventDefault(); say('formMsg', ''); $('saveBtn').disabled = true; $('saveBtn').textContent = 'Saving…';
+            try {
+                const id = $('productId').value, name = $('pname').value.trim(); let imageUrl = null;
+                const old = products.find(p => p.id === id);
+                if (selectedFile) {
+                    if (selectedFile.size > 8 * 1024 * 1024) throw new Error('Image must be 8 MB or smaller.');
+                    const ext = (selectedFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+                    const path = Date.now() + '-' + crypto.randomUUID() + '.' + ext;
+                    const { error: upErr } = await client.storage.from(BUCKET).upload(path, selectedFile, { upsert: false, contentType: selectedFile.type || 'image/jpeg' });
+                    if (upErr) throw upErr;
+                    imageUrl = client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+                } else imageUrl = old?.image_url || null;
+                if (!imageUrl) throw new Error('Please choose a product image.');
+                const payload = { name, category: $('pcat').value, description: $('description').value.trim(), price: $('price').value === '' ? null : Number($('price').value), stock: $('stock').value === '' ? null : Number($('stock').value), image_url: imageUrl, updated_at: new Date().toISOString() };
+                const result = id ? await client.from('prk_products').update(payload).eq('id', id) : await client.from('prk_products').insert(payload);
+                if (result.error) throw result.error;
+                clearForm(); toast(id ? 'Product updated successfully' : 'Product added successfully'); await loadProducts();
+            } catch (err) { say('formMsg', err.message || 'Could not save product.'); }
+            finally { $('saveBtn').disabled = false; $('saveBtn').textContent = $('productId').value ? 'Update product' : 'Save product' }
+        });
+        (async () => {
+            try { const { data: { session } } = await client.auth.getSession(); if (session?.user) { const ok = await isApprovedOwner(session.user); if (ok) showApp(session.user); else await client.auth.signOut() } }
+            catch (e) { console.warn(e) }
+            client.auth.onAuthStateChange(async (event, session) => { if (event === 'SIGNED_OUT') { currentUser = null; showLogin() } });
+        })();
+    </script>
+</body>
+
+</html>
